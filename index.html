@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning - Gis Community System</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    
+    <!-- FullCalendar CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --info-color: #9b59b6;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            padding-top: 20px;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .logo-img {
+            height: 40px;
+            margin-right: 10px;
+        }
+        
+        .header-gradient {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card {
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: transform 0.3s;
+            border-left: 5px solid;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card.web { border-left-color: var(--secondary-color); }
+        .stat-card.mobile { border-left-color: var(--accent-color); }
+        .stat-card.design { border-left-color: var(--info-color); }
+        .stat-card.meeting { border-left-color: var(--warning-color); }
+        .stat-card.project { border-left-color: var(--success-color); }
+        
+        .calendar-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .task-card {
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .task-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .task-card.web { border-left-color: var(--secondary-color); }
+        .task-card.mobile { border-left-color: var(--accent-color); }
+        .task-card.design { border-left-color: var(--info-color); }
+        .task-card.meeting { border-left-color: var(--warning-color); }
+        .task-card.project { border-left-color: var(--success-color); }
+        
+        .badge-web { background-color: var(--secondary-color); }
+        .badge-mobile { background-color: var(--accent-color); }
+        .badge-design { background-color: var(--info-color); }
+        .badge-meeting { background-color: var(--warning-color); }
+        .badge-project { background-color: var(--success-color); }
+        
+        .section-title {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        /* Chatbot styles */
+        .chatbot-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s;
+        }
+        
+        .chatbot-btn:hover {
+            transform: scale(1.1);
+            background-color: #2980b9;
+        }
+        
+        .chatbot-container {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            height: 500px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+        
+        .chatbot-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .chatbot-body {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chatbot-footer {
+            padding: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+        
+        .bot-message {
+            background-color: #e9ecef;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .user-message {
+            background-color: var(--secondary-color);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .notification-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 350px;
+            max-height: 500px;
+            overflow-y: auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            z-index: 1050;
+            display: none;
+            border: 1px solid #ddd;
+        }
+        
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .notification-item.unread {
+            background-color: #f8f9fa;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .notification-icon.info { background-color: #d1ecf1; color: #0c5460; }
+        .notification-icon.warning { background-color: #fff3cd; color: #856404; }
+        .notification-icon.urgent { background-color: #f8d7da; color: #721c24; }
+        
+        .project-progress {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #e9ecef;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .project-progress-bar {
+            height: 100%;
+            border-radius: 4px;
+        }
+        
+        .history-item {
+            padding: 10px 15px;
+            border-left: 3px solid var(--secondary-color);
+            margin-bottom: 10px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .deadline-near {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+        
+        @media (max-width: 768px) {
+            .chatbot-container {
+                width: 90%;
+                right: 5%;
+                height: 400px;
+            }
+            
+            .notification-container {
+                width: 90%;
+                right: 5%;
+            }
+            
+            .header-gradient h1 {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .tab-content {
+            padding: 20px 0;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .fc-toolbar-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        .fc-event {
+            border-radius: 5px;
+            border: none;
+            padding: 2px 5px;
+            cursor: pointer;
+        }
+        
+        .fc-event.web { background-color: var(--secondary-color); }
+        .fc-event.mobile { background-color: var(--accent-color); }
+        .fc-event.design { background-color: var(--info-color); }
+        .fc-event.meeting { background-color: var(--warning-color); }
+        .fc-event.project { background-color: var(--success-color); }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <img src="Gis Community System.png" alt="GCS Logo" class="logo-img">
+                Gis Community System
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="bi bi-calendar-week"></i> Planning</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="projectsTabBtn"><i class="bi bi-folder"></i> Projets</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="conferencesTabBtn"><i class="bi bi-camera-video"></i> Conférences</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="historyTabBtn"><i class="bi bi-clock-history"></i> Historique</a>
+                    </li>
+                </ul>
+                
+                    <div class="dropdown me-3">
+                        <button class="btn btn-outline-primary position-relative" type="button" id="notificationDropdown" data-bs-toggle="dropdown">
+                            <i class="bi bi-bell"></i>
+                            <span class="notification-badge" id="notificationCount">3</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-0" style="min-width: 350px;">
+                            <div class="notification-container" id="notificationDropdownMenu">
+                                <!-- Notifications will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> Admin
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Paramètres</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right"></i> Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Left Sidebar -->
+            <div class="col-lg-3 col-md-4 mb-4">
+                <div class="header-gradient">
+                    <h1 class="h4 mb-2">Planning GCS</h1>
+                    <p class="mb-0">Services numériques: Sites web, Applications mobile & web</p>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="mb-4">
+                    <h5 class="section-title">Statistiques du mois</h5>
+                    
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <div class="stat-card web">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Développement Web</h6>
+                                        <p class="mb-0 text-muted">Sites web & applications web</p>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill" id="webCount">12</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <div class="stat-card mobile">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Applications Mobile</h6>
+                                        <p class="mb-0 text-muted">iOS & Android</p>
+                                    </div>
+                                    <span class="badge bg-danger rounded-pill" id="mobileCount">8</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <div class="stat-card design">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Design UI/UX</h6>
+                                        <p class="mb-0 text-muted">Maquettes & prototypes</p>
+                                    </div>
+                                    <span class="badge bg-purple rounded-pill" id="designCount">5</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <div class="stat-card meeting">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Réunions</h6>
+                                        <p class="mb-0 text-muted">Clients & équipe</p>
+                                    </div>
+                                    <span class="badge bg-warning rounded-pill" id="meetingCount">6</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 mb-3">
+                            <div class="stat-card project">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">Projets en cours</h6>
+                                        <p class="mb-0 text-muted">Tous types confondus</p>
+                                    </div>
+                                    <span class="badge bg-success rounded-pill" id="projectCount">15</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="mb-4">
+                    <h5 class="section-title">Actions rapides</h5>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" id="addTaskBtn">
+                            <i class="bi bi-plus-circle"></i> Ajouter une tâche
+                        </button>
+                        <button class="btn btn-outline-primary" id="addProjectBtn">
+                            <i class="bi bi-folder-plus"></i> Nouveau projet
+                        </button>
+                        <button class="btn btn-outline-success" id="addConferenceBtn">
+                            <i class="bi bi-camera-video"></i> Planifier conférence
+                        </button>
+                        <button class="btn btn-outline-warning" id="setDeadlineBtn">
+                            <i class="bi bi-alarm"></i> Définir délai
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Upcoming Deadlines -->
+                <div class="mb-4">
+                    <h5 class="section-title">Délais à venir</h5>
+                    <div id="deadlinesList">
+                        <!-- Deadlines will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-lg-9 col-md-8">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="calendar-tab" data-bs-toggle="tab" data-bs-target="#calendar" type="button">
+                            <i class="bi bi-calendar-event"></i> Calendrier
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="projects-tab" data-bs-toggle="tab" data-bs-target="#projects" type="button">
+                            <i class="bi bi-folder"></i> Projets
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="conferences-tab" data-bs-toggle="tab" data-bs-target="#conferences" type="button">
+                            <i class="bi bi-camera-video"></i> Conférences
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button">
+                            <i class="bi bi-clock-history"></i> Historique
+                        </button>
+                    </li>
+                </ul>
+                
+                <!-- Tab Content -->
+                <div class="tab-content" id="mainTabsContent">
+                    <!-- Calendar Tab -->
+                    <div class="tab-pane fade show active" id="calendar" role="tabpanel">
+                        <div class="calendar-container">
+                            <div id="calendar"></div>
+                        </div>
+                        
+                        <!-- Today's Tasks -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h5 class="section-title">Tâches d'aujourd'hui</h5>
+                                <div id="todayTasks">
+                                    <!-- Today's tasks will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Projects Tab -->
+                    <div class="tab-pane fade" id="projects" role="tabpanel">
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="section-title mb-0">Gestion des Projets</h5>
+                                    <button class="btn btn-primary" id="addProjectModalBtn">
+                                        <i class="bi bi-plus-circle"></i> Nouveau projet
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row" id="projectsList">
+                            <!-- Projects will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- Conferences Tab -->
+                    <div class="tab-pane fade" id="conferences" role="tabpanel">
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="section-title mb-0">Conférences & Réunions</h5>
+                                    <button class="btn btn-primary" id="addConferenceModalBtn">
+                                        <i class="bi bi-plus-circle"></i> Nouvelle conférence
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row" id="conferencesList">
+                            <!-- Conferences will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- History Tab -->
+                    <div class="tab-pane fade" id="history" role="tabpanel">
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="section-title">Historique des activités</h5>
+                                <div id="historyList">
+                                    <!-- History will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Button -->
+    <button class="chatbot-btn" id="chatbotToggleBtn">
+        <i class="bi bi-robot"></i>
+    </button>
+    
+    <!-- Chatbot Container -->
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header">
+            <div class="d-flex align-items-center">
+                <div class="me-2">
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                        <i class="bi bi-robot"></i>
+                    </div>
+                </div>
+                <div>
+                    <h6 class="mb-0">Sarah AI</h6>
+                    <small class="opacity-75">Assistante GCS</small>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-outline-light" id="closeChatbot">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        
+        <div class="chatbot-body" id="chatbotMessages">
+            <div class="message bot-message">
+                Bonjour ! Je suis Sarah, votre assistante AI chez Gis Community System. Comment puis-je vous aider aujourd'hui ?
+            </div>
+        </div>
+        
+        <div class="chatbot-footer">
+            <div class="input-group">
+                <input type="text" class="form-control" id="chatbotInput" placeholder="Tapez votre message...">
+                <button class="btn btn-primary" id="sendChatbotMessage">
+                    <i class="bi bi-send"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div class="notification-container" id="notificationPanel">
+        <!-- Notifications will be populated by JavaScript -->
+    </div>
+
+    <!-- Modals -->
+    <!-- Task Modal -->
+    <div class="modal fade" id="taskModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="taskModalTitle">Nouvelle tâche</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="taskForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="taskTitle" class="form-label">Titre de la tâche *</label>
+                                <input type="text" class="form-control" id="taskTitle" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="taskType" class="form-label">Type *</label>
+                                <select class="form-select" id="taskType" required>
+                                    <option value="web">Développement Web</option>
+                                    <option value="mobile">Développement Mobile</option>
+                                    <option value="design">Design UI/UX</option>
+                                    <option value="meeting">Réunion</option>
+                                    <option value="project">Projet</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="taskDate" class="form-label">Date *</label>
+                                <input type="date" class="form-control" id="taskDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="taskDuration" class="form-label">Durée (heures) *</label>
+                                <input type="number" class="form-control" id="taskDuration" min="1" max="24" value="2" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="taskDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="taskDescription" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="taskClient" class="form-label">Client / Projet</label>
+                                <input type="text" class="form-control" id="taskClient">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="taskPriority" class="form-label">Priorité</label>
+                                <select class="form-select" id="taskPriority">
+                                    <option value="low">Basse</option>
+                                    <option value="medium" selected>Moyenne</option>
+                                    <option value="high">Haute</option>
+                                    <option value="urgent">Urgente</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="taskDeadline" class="form-label">Date limite (optionnelle)</label>
+                            <input type="date" class="form-control" id="taskDeadline">
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="taskNotification">
+                            <label class="form-check-label" for="taskNotification">
+                                Activer les notifications pour cette tâche
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="saveTaskBtn">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Project Modal -->
+    <div class="modal fade" id="projectModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="projectModalTitle">Nouveau projet</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="projectForm">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="projectName" class="form-label">Nom du projet *</label>
+                                <input type="text" class="form-control" id="projectName" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="projectStatus" class="form-label">Statut *</label>
+                                <select class="form-select" id="projectStatus" required>
+                                    <option value="planning">Planification</option>
+                                    <option value="in-progress" selected>En cours</option>
+                                    <option value="review">En revue</option>
+                                    <option value="completed">Terminé</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="projectStartDate" class="form-label">Date de début *</label>
+                                <input type="date" class="form-control" id="projectStartDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="projectEndDate" class="form-label">Date de fin prévue *</label>
+                                <input type="date" class="form-control" id="projectEndDate" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="projectDescription" class="form-label">Description du projet</label>
+                            <textarea class="form-control" id="projectDescription" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="projectClient" class="form-label">Client *</label>
+                                <input type="text" class="form-control" id="projectClient" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="projectBudget" class="form-label">Budget (€)</label>
+                                <input type="number" class="form-control" id="projectBudget" min="0" step="100">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="projectProgress" class="form-label">Progression (%)</label>
+                            <input type="range" class="form-range" id="projectProgress" min="0" max="100" step="5" value="0">
+                            <div class="d-flex justify-content-between">
+                                <small>0%</small>
+                                <small id="projectProgressValue">0%</small>
+                                <small>100%</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="projectTeam" class="form-label">Membres de l'équipe</label>
+                            <input type="text" class="form-control" id="projectTeam" placeholder="Séparer les noms par des virgules">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-success" id="saveProjectBtn">Enregistrer le projet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Conference Modal -->
+    <div class="modal fade" id="conferenceModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="conferenceModalTitle">Nouvelle conférence</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="conferenceForm">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="conferenceTitle" class="form-label">Titre *</label>
+                                <input type="text" class="form-control" id="conferenceTitle" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="conferenceType" class="form-label">Type *</label>
+                                <select class="form-select" id="conferenceType" required>
+                                    <option value="internal">Interne</option>
+                                    <option value="client">Client</option>
+                                    <option value="partner">Partenaire</option>
+                                    <option value="public">Publique</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="conferenceDate" class="form-label">Date *</label>
+                                <input type="date" class="form-control" id="conferenceDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="conferenceTime" class="form-label">Heure *</label>
+                                <input type="time" class="form-control" id="conferenceTime" required value="14:00">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="conferenceDuration" class="form-label">Durée (minutes) *</label>
+                                <input type="number" class="form-control" id="conferenceDuration" min="15" max="240" value="60" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="conferencePlatform" class="form-label">Plateforme</label>
+                                <select class="form-select" id="conferencePlatform">
+                                    <option value="zoom">Zoom</option>
+                                    <option value="teams">Microsoft Teams</option>
+                                    <option value="meet">Google Meet</option>
+                                    <option value="webex">Webex</option>
+                                    <option value="other">Autre</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="conferenceDescription" class="form-label">Description / Ordre du jour</label>
+                            <textarea class="form-control" id="conferenceDescription" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="conferenceParticipants" class="form-label">Participants</label>
+                                <input type="text" class="form-control" id="conferenceParticipants" placeholder="Séparer les noms par des virgules">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="conferenceLink" class="form-label">Lien de la conférence</label>
+                                <input type="url" class="form-control" id="conferenceLink" placeholder="https://...">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-info" id="saveConferenceBtn">Planifier la conférence</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- FullCalendar JS -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales/fr.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Data and state management
+        let tasks = JSON.parse(localStorage.getItem('gisTasks')) || [];
+        let projects = JSON.parse(localStorage.getItem('gisProjects')) || [];
+        let conferences = JSON.parse(localStorage.getItem('gisConferences')) || [];
+        let history = JSON.parse(localStorage.getItem('gisHistory')) || [];
+        let notifications = JSON.parse(localStorage.getItem('gisNotifications')) || [];
+        let currentTaskId = null;
+        let currentProjectId = null;
+        let currentConferenceId = null;
+        
+        // Initialize data if empty
+        function initializeData() {
+            if (tasks.length === 0) {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                const nextWeek = new Date(today);
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                
+                tasks = [
+                    {
+                        id: 1,
+                        title: "Développement frontend site e-commerce",
+                        description: "Création des pages produits et panier avec React",
+                        type: "web",
+                        date: today.toISOString().split('T')[0],
+                        duration: 4,
+                        client: "Client BoutiquePlus",
+                        priority: "high",
+                        deadline: tomorrow.toISOString().split('T')[0],
+                        notification: true
+                    },
+                    {
+                        id: 2,
+                        title: "Réunion de projet application mobile",
+                        description: "Présentation des maquettes et planification des sprints",
+                        type: "meeting",
+                        date: today.toISOString().split('T')[0],
+                        duration: 2,
+                        client: "Projet HealthTrack",
+                        priority: "medium",
+                        deadline: null,
+                        notification: true
+                    },
+                    {
+                        id: 3,
+                        title: "Conception interface utilisateur",
+                        description: "Design des écrans principaux avec Figma",
+                        type: "design",
+                        date: tomorrow.toISOString().split('T')[0],
+                        duration: 6,
+                        client: "Projet FinTech App",
+                        priority: "medium",
+                        deadline: nextWeek.toISOString().split('T')[0],
+                        notification: true
+                    }
+                ];
+                localStorage.setItem('gisTasks', JSON.stringify(tasks));
+            }
+            
+            if (projects.length === 0) {
+                const today = new Date();
+                const nextMonth = new Date(today);
+                nextMonth.setMonth(nextMonth.getMonth() + 1);
+                
+                projects = [
+                    {
+                        id: 1,
+                        name: "Site e-commerce BoutiquePlus",
+                        status: "in-progress",
+                        startDate: today.toISOString().split('T')[0],
+                        endDate: nextMonth.toISOString().split('T')[0],
+                        description: "Développement d'une plateforme e-commerce complète avec gestion de stock et paiement en ligne",
+                        client: "BoutiquePlus",
+                        budget: 15000,
+                        progress: 65,
+                        team: "Jean Dupont, Marie Martin, Paul Bernard"
+                    },
+                    {
+                        id: 2,
+                        name: "Application mobile HealthTrack",
+                        status: "planning",
+                        startDate: today.toISOString().split('T')[0],
+                        endDate: nextMonth.toISOString().split('T')[0],
+                        description: "Application de suivi de santé et fitness avec synchronisation wearables",
+                        client: "HealthTech Inc.",
+                        budget: 25000,
+                        progress: 20,
+                        team: "Lucie Petit, Thomas Robert"
+                    }
+                ];
+                localStorage.setItem('gisProjects', JSON.stringify(projects));
+            }
+            
+            if (conferences.length === 0) {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                conferences = [
+                    {
+                        id: 1,
+                        title: "Revue de projet BoutiquePlus",
+                        type: "client",
+                        date: tomorrow.toISOString().split('T')[0],
+                        time: "14:00",
+                        duration: 60,
+                        platform: "zoom",
+                        description: "Présentation de l'avancement et validation des fonctionnalités",
+                        participants: "Jean Dupont (Client), Marie Martin (Dev), Paul Bernard (Design)",
+                        link: "https://zoom.us/j/123456789"
+                    },
+                    {
+                        id: 2,
+                        title: "Formation React avancé",
+                        type: "internal",
+                        date: today.toISOString().split('T')[0],
+                        time: "10:00",
+                        duration: 120,
+                        platform: "meet",
+                        description: "Formation sur les nouvelles fonctionnalités de React 18",
+                        participants: "Toute l'équipe développement",
+                        link: "https://meet.google.com/abc-defg-hij"
+                    }
+                ];
+                localStorage.setItem('gisConferences', JSON.stringify(conferences));
+            }
+            
+            if (history.length === 0) {
+                const today = new Date();
+                const yesterday = new Date(today);
+                yesterday.setDate(yesterday.getDate() - 1);
+                const lastWeek = new Date(today);
+                lastWeek.setDate(lastWeek.getDate() - 7);
+                
+                history = [
+                    {
+                        id: 1,
+                        action: "Tâche terminée",
+                        description: "Développement backend API e-commerce",
+                        type: "task",
+                        date: yesterday.toISOString().split('T')[0],
+                        time: "16:30",
+                        user: "Jean Dupont"
+                    },
+                    {
+                        id: 2,
+                        action: "Projet créé",
+                        description: "Application mobile HealthTrack",
+                        type: "project",
+                        date: yesterday.toISOString().split('T')[0],
+                        time: "10:15",
+                        user: "Marie Martin"
+                    },
+                    {
+                        id: 3,
+                        action: "Conférence planifiée",
+                        description: "Revue de projet avec Client XYZ",
+                        type: "conference",
+                        date: lastWeek.toISOString().split('T')[0],
+                        time: "14:00",
+                        user: "Paul Bernard"
+                    }
+                ];
+                localStorage.setItem('gisHistory', JSON.stringify(history));
+            }
+            
+            if (notifications.length === 0) {
+                notifications = [
+                    {
+                        id: 1,
+                        title: "Délai approchant",
+                        message: "Le projet 'Site e-commerce' se termine dans 3 jours",
+                        type: "warning",
+                        date: new Date().toISOString(),
+                        read: false
+                    },
+                    {
+                        id: 2,
+                        title: "Nouvelle tâche assignée",
+                        message: "Vous avez été assigné à 'Développement frontend'",
+                        type: "info",
+                        date: new Date().toISOString(),
+                        read: false
+                    },
+                    {
+                        id: 3,
+                        title: "Réunion dans 1 heure",
+                        message: "Révision du design UI/UX à 14:00",
+                        type: "urgent",
+                        date: new Date().toISOString(),
+                        read: false
+                    }
+                ];
+                localStorage.setItem('gisNotifications', JSON.stringify(notifications));
+            }
+        }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+            loadData();
+            initializeCalendar();
+            setupEventListeners();
+            updateStatistics();
+            loadNotifications();
+            loadDeadlines();
+            loadTodayTasks();
+            loadProjects();
+            loadConferences();
+            loadHistory();
+        });
+        
+        // Load data from localStorage
+        function loadData() {
+            tasks = JSON.parse(localStorage.getItem('gisTasks')) || [];
+            projects = JSON.parse(localStorage.getItem('gisProjects')) || [];
+            conferences = JSON.parse(localStorage.getItem('gisConferences')) || [];
+            history = JSON.parse(localStorage.getItem('gisHistory')) || [];
+            notifications = JSON.parse(localStorage.getItem('gisNotifications')) || [];
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('gisTasks', JSON.stringify(tasks));
+            localStorage.setItem('gisProjects', JSON.stringify(projects));
+            localStorage.setItem('gisConferences', JSON.stringify(conferences));
+            localStorage.setItem('gisHistory', JSON.stringify(history));
+            localStorage.setItem('gisNotifications', JSON.stringify(notifications));
+        }
+        
+        // Initialize FullCalendar
+        function initializeCalendar() {
+            const calendarEl = document.getElementById('calendar');
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'fr',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: generateCalendarEvents(),
+                eventClick: function(info) {
+                    const event = info.event;
+                    if (event.extendedProps.type === 'task') {
+                        editTask(event.extendedProps.taskId);
+                    } else if (event.extendedProps.type === 'conference') {
+                        editConference(event.extendedProps.conferenceId);
+                    }
+                },
+                dateClick: function(info) {
+                    openTaskModal(info.dateStr);
+                }
+            });
+            calendar.render();
+        }
+        
+        // Generate events for calendar
+        function generateCalendarEvents() {
+            const events = [];
+            
+            // Add tasks
+            tasks.forEach(task => {
+                let color = '';
+                switch(task.type) {
+                    case 'web': color = '#3498db'; break;
+                    case 'mobile': color = '#e74c3c'; break;
+                    case 'design': color = '#9b59b6'; break;
+                    case 'meeting': color = '#f39c12'; break;
+                    case 'project': color = '#2ecc71'; break;
+                    default: color = '#95a5a6';
+                }
+                
+                events.push({
+                    title: task.title,
+                    start: task.date,
+                    color: color,
+                    extendedProps: {
+                        type: 'task',
+                        taskId: task.id
+                    }
+                });
+            });
+            
+            // Add conferences
+            conferences.forEach(conference => {
+                events.push({
+                    title: conference.title,
+                    start: `${conference.date}T${conference.time}`,
+                    color: '#17a2b8',
+                    extendedProps: {
+                        type: 'conference',
+                        conferenceId: conference.id
+                    }
+                });
+            });
+            
+            return events;
+        }
+        
+        // Update statistics
+        function updateStatistics() {
+            const today = new Date().toISOString().split('T')[0];
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            // Count tasks by type for current month
+            let webCount = 0, mobileCount = 0, designCount = 0, meetingCount = 0;
+            
+            tasks.forEach(task => {
+                const taskDate = new Date(task.date);
+                if (taskDate.getMonth() === currentMonth && taskDate.getFullYear() === currentYear) {
+                    switch(task.type) {
+                        case 'web': webCount++; break;
+                        case 'mobile': mobileCount++; break;
+                        case 'design': designCount++; break;
+                        case 'meeting': meetingCount++; break;
+                    }
+                }
+            });
+            
+            document.getElementById('webCount').textContent = webCount;
+            document.getElementById('mobileCount').textContent = mobileCount;
+            document.getElementById('designCount').textContent = designCount;
+            document.getElementById('meetingCount').textContent = meetingCount;
+            document.getElementById('projectCount').textContent = projects.length;
+        }
+        
+        // Load notifications
+        function loadNotifications() {
+            const notificationPanel = document.getElementById('notificationPanel');
+            const notificationDropdown = document.getElementById('notificationDropdownMenu');
+            const notificationCount = document.getElementById('notificationCount');
+            
+            // Clear existing notifications
+            notificationPanel.innerHTML = '';
+            notificationDropdown.innerHTML = '';
+            
+            // Count unread notifications
+            const unreadCount = notifications.filter(n => !n.read).length;
+            notificationCount.textContent = unreadCount > 0 ? unreadCount : '';
+            
+            // Add each notification
+            notifications.forEach(notification => {
+                const notificationItem = createNotificationElement(notification);
+                notificationPanel.appendChild(notificationItem.cloneNode(true));
+                notificationDropdown.appendChild(notificationItem);
+            });
+            
+            // Add "Mark all as read" button if there are notifications
+            if (notifications.length > 0) {
+                const markAllRead = document.createElement('div');
+                markAllRead.className = 'dropdown-item text-center';
+                markAllRead.innerHTML = '<small><a href="#" id="markAllRead">Marquer tout comme lu</a></small>';
+                notificationDropdown.appendChild(markAllRead);
+                
+                document.getElementById('markAllRead').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    markAllNotificationsAsRead();
+                });
+            } else {
+                const noNotifications = document.createElement('div');
+                noNotifications.className = 'dropdown-item text-center';
+                noNotifications.textContent = 'Aucune notification';
+                notificationDropdown.appendChild(noNotifications);
+            }
+        }
+        
+        // Create notification element
+        function createNotificationElement(notification) {
+            const div = document.createElement('div');
+            div.className = `notification-item ${!notification.read ? 'unread' : ''}`;
+            
+            let iconClass = '';
+            switch(notification.type) {
+                case 'info': iconClass = 'info'; break;
+                case 'warning': iconClass = 'warning'; break;
+                case 'urgent': iconClass = 'urgent'; break;
+            }
+            
+            const date = new Date(notification.date);
+            const timeString = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            
+            div.innerHTML = `
+                <div class="notification-icon ${iconClass}">
+                    <i class="bi ${notification.type === 'urgent' ? 'bi-exclamation-triangle' : 'bi-info-circle'}"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h6 class="mb-1">${notification.title}</h6>
+                    <p class="mb-1 small">${notification.message}</p>
+                    <small class="text-muted">${timeString}</small>
+                </div>
+            `;
+            
+            div.addEventListener('click', function() {
+                markNotificationAsRead(notification.id);
+            });
+            
+            return div;
+        }
+        
+        // Mark notification as read
+        function markNotificationAsRead(id) {
+            const notification = notifications.find(n => n.id === id);
+            if (notification && !notification.read) {
+                notification.read = true;
+                saveData();
+                loadNotifications();
+            }
+        }
+        
+        // Mark all notifications as read
+        function markAllNotificationsAsRead() {
+            notifications.forEach(notification => {
+                notification.read = true;
+            });
+            saveData();
+            loadNotifications();
+        }
+        
+        // Add a new notification
+        function addNotification(title, message, type = 'info') {
+            const newNotification = {
+                id: notifications.length > 0 ? Math.max(...notifications.map(n => n.id)) + 1 : 1,
+                title: title,
+                message: message,
+                type: type,
+                date: new Date().toISOString(),
+                read: false
+            };
+            
+            notifications.unshift(newNotification);
+            saveData();
+            loadNotifications();
+            
+            // Show notification alert
+            showNotificationAlert(title, message, type);
+        }
+        
+        // Show notification alert
+        function showNotificationAlert(title, message, type) {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = 'toast align-items-center text-white bg-' + 
+                (type === 'urgent' ? 'danger' : type === 'warning' ? 'warning' : 'primary') + 
+                ' border-0 position-fixed top-0 end-0 m-3';
+            toast.style.zIndex = '1060';
+            toast.setAttribute('role', 'alert');
+            
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <strong>${title}</strong><br>
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Initialize and show toast
+            const bsToast = new bootstrap.Toast(toast, { autohide: true, delay: 5000 });
+            bsToast.show();
+            
+            // Remove toast after it's hidden
+            toast.addEventListener('hidden.bs.toast', function() {
+                document.body.removeChild(toast);
+            });
+        }
+        
+        // Load deadlines
+        function loadDeadlines() {
+            const deadlinesList = document.getElementById('deadlinesList');
+            deadlinesList.innerHTML = '';
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // Collect deadlines from tasks and projects
+            let deadlines = [];
+            
+            // Task deadlines
+            tasks.forEach(task => {
+                if (task.deadline) {
+                    const deadlineDate = new Date(task.deadline);
+                    deadlineDate.setHours(0, 0, 0, 0);
+                    
+                    const diffTime = deadlineDate - today;
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    
+                    if (diffDays >= 0 && diffDays <= 7) {
+                        deadlines.push({
+                            title: task.title,
+                            date: task.deadline,
+                            days: diffDays,
+                            type: 'task',
+                            priority: task.priority
+                        });
+                    }
+                }
+            });
+            
+            // Project deadlines
+            projects.forEach(project => {
+                const deadlineDate = new Date(project.endDate);
+                deadlineDate.setHours(0, 0, 0, 0);
+                
+                const diffTime = deadlineDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays >= 0 && diffDays <= 7) {
+                    deadlines.push({
+                        title: project.name,
+                        date: project.endDate,
+                        days: diffDays,
+                        type: 'project',
+                        progress: project.progress
+                    });
+                }
+            });
+            
+            // Sort by days remaining (ascending)
+            deadlines.sort((a, b) => a.days - b.days);
+            
+            // Display deadlines
+            if (deadlines.length === 0) {
+                deadlinesList.innerHTML = '<div class="alert alert-info">Aucun délai à venir</div>';
+                return;
+            }
+            
+            deadlines.forEach(deadline => {
+                const deadlineDiv = document.createElement('div');
+                deadlineDiv.className = `task-card ${deadline.type === 'task' ? deadline.priority : 'project'} ${deadline.days <= 2 ? 'deadline-near' : ''}`;
+                
+                let badgeClass = 'secondary';
+                if (deadline.days === 0) badgeClass = 'danger';
+                else if (deadline.days <= 2) badgeClass = 'warning';
+                else if (deadline.days <= 5) badgeClass = 'info';
+                
+                deadlineDiv.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">${deadline.title}</h6>
+                            <small class="text-muted">${deadline.type === 'task' ? 'Tâche' : 'Projet'}</small>
+                        </div>
+                        <span class="badge bg-${badgeClass}">${deadline.days === 0 ? 'Aujourd\'hui' : `${deadline.days}j`}</span>
+                    </div>
+                    ${deadline.type === 'project' ? `
+                    <div class="project-progress mt-2">
+                        <div class="project-progress-bar bg-success" style="width: ${deadline.progress}%"></div>
+                    </div>
+                    ` : ''}
+                `;
+                
+                deadlinesList.appendChild(deadlineDiv);
+            });
+        }
+        
+        // Load today's tasks
+        function loadTodayTasks() {
+            const todayTasksContainer = document.getElementById('todayTasks');
+            todayTasksContainer.innerHTML = '';
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayTasks = tasks.filter(task => task.date === today);
+            
+            if (todayTasks.length === 0) {
+                todayTasksContainer.innerHTML = '<div class="alert alert-info">Aucune tâche prévue aujourd\'hui</div>';
+                return;
+            }
+            
+            todayTasks.forEach(task => {
+                const taskCard = document.createElement('div');
+                taskCard.className = `task-card ${task.type}`;
+                
+                let badgeClass = '';
+                switch(task.type) {
+                    case 'web': badgeClass = 'badge-web'; break;
+                    case 'mobile': badgeClass = 'badge-mobile'; break;
+                    case 'design': badgeClass = 'badge-design'; break;
+                    case 'meeting': badgeClass = 'badge-meeting'; break;
+                    case 'project': badgeClass = 'badge-project'; break;
+                }
+                
+                taskCard.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">${task.title}</h6>
+                            <p class="mb-1 small">${task.description || 'Aucune description'}</p>
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">${task.client || 'Sans client'}</small>
+                                <small class="text-muted">${task.duration}h</small>
+                            </div>
+                        </div>
+                        <span class="badge ${badgeClass} ms-2">${task.type === 'web' ? 'Web' : task.type === 'mobile' ? 'Mobile' : task.type === 'design' ? 'Design' : task.type === 'meeting' ? 'Réunion' : 'Projet'}</span>
+                    </div>
+                `;
+                
+                taskCard.addEventListener('click', function() {
+                    editTask(task.id);
+                });
+                
+                todayTasksContainer.appendChild(taskCard);
+            });
+        }
+        
+        // Load projects
+        function loadProjects() {
+            const projectsList = document.getElementById('projectsList');
+            projectsList.innerHTML = '';
+            
+            if (projects.length === 0) {
+                projectsList.innerHTML = '<div class="col-12"><div class="alert alert-info">Aucun projet enregistré</div></div>';
+                return;
+            }
+            
+            projects.forEach(project => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4 mb-4';
+                
+                let statusClass = 'secondary';
+                let statusText = 'Planification';
+                
+                switch(project.status) {
+                    case 'in-progress':
+                        statusClass = 'primary';
+                        statusText = 'En cours';
+                        break;
+                    case 'review':
+                        statusClass = 'warning';
+                        statusText = 'En revue';
+                        break;
+                    case 'completed':
+                        statusClass = 'success';
+                        statusText = 'Terminé';
+                        break;
+                }
+                
+                // Calculate days remaining
+                const today = new Date();
+                const endDate = new Date(project.endDate);
+                const diffTime = endDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">${project.name}</h6>
+                            <span class="badge bg-${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text small">${project.description || 'Aucune description'}</p>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small>Progression</small>
+                                    <small>${project.progress}%</small>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: ${project.progress}%"></div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted">Client</small>
+                                    <p class="mb-1">${project.client}</p>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Budget</small>
+                                    <p class="mb-1">${project.budget ? project.budget + '€' : 'Non défini'}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">${diffDays >= 0 ? `${diffDays} jours restants` : 'Délai dépassé'}</small>
+                                <button class="btn btn-sm btn-outline-primary" onclick="editProject(${project.id})">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                projectsList.appendChild(col);
+            });
+        }
+        
+        // Load conferences
+        function loadConferences() {
+            const conferencesList = document.getElementById('conferencesList');
+            conferencesList.innerHTML = '';
+            
+            if (conferences.length === 0) {
+                conferencesList.innerHTML = '<div class="col-12"><div class="alert alert-info">Aucune conférence planifiée</div></div>';
+                return;
+            }
+            
+            conferences.forEach(conference => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4 mb-4';
+                
+                const conferenceDate = new Date(conference.date + 'T' + conference.time);
+                const now = new Date();
+                const isToday = conferenceDate.toDateString() === now.toDateString();
+                const isPast = conferenceDate < now;
+                
+                col.innerHTML = `
+                    <div class="card h-100 ${isPast ? 'border-secondary' : ''}">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">${conference.title}</h6>
+                            <span class="badge ${isPast ? 'bg-secondary' : 'bg-info'}">${isToday ? 'Aujourd\'hui' : isPast ? 'Terminée' : 'À venir'}</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text small">${conference.description || 'Aucune description'}</p>
+                            <div class="mb-3">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <small class="text-muted">Date</small>
+                                        <p class="mb-1">${new Date(conference.date).toLocaleDateString('fr-FR')}</p>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Heure</small>
+                                        <p class="mb-1">${conference.time}</p>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-6">
+                                        <small class="text-muted">Plateforme</small>
+                                        <p class="mb-1">${conference.platform === 'zoom' ? 'Zoom' : conference.platform === 'teams' ? 'Teams' : conference.platform === 'meet' ? 'Meet' : conference.platform === 'webex' ? 'Webex' : 'Autre'}</p>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Durée</small>
+                                        <p class="mb-1">${conference.duration} min</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">${conference.type === 'internal' ? 'Interne' : conference.type === 'client' ? 'Client' : conference.type === 'partner' ? 'Partenaire' : 'Publique'}</small>
+                                <div>
+                                    ${conference.link ? `<a href="${conference.link}" target="_blank" class="btn btn-sm btn-outline-info me-1"><i class="bi bi-link"></i></a>` : ''}
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editConference(${conference.id})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                conferencesList.appendChild(col);
+            });
+        }
+        
+        // Load history
+        function loadHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            // Sort by date (newest first)
+            const sortedHistory = [...history].sort((a, b) => {
+                const dateA = new Date(a.date + 'T' + (a.time || '00:00'));
+                const dateB = new Date(b.date + 'T' + (b.time || '00:00'));
+                return dateB - dateA;
+            });
+            
+            // Show only last 20 items
+            const recentHistory = sortedHistory.slice(0, 20);
+            
+            if (recentHistory.length === 0) {
+                historyList.innerHTML = '<div class="alert alert-info">Aucun historique disponible</div>';
+                return;
+            }
+            
+            recentHistory.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                let icon = 'bi-check-circle';
+                let color = 'text-success';
+                
+                switch(item.type) {
+                    case 'task': 
+                        icon = 'bi-check-square';
+                        color = 'text-primary';
+                        break;
+                    case 'project': 
+                        icon = 'bi-folder';
+                        color = 'text-warning';
+                        break;
+                    case 'conference': 
+                        icon = 'bi-camera-video';
+                        color = 'text-info';
+                        break;
+                }
+                
+                historyItem.innerHTML = `
+                    <div class="d-flex">
+                        <div class="flex-shrink-0">
+                            <i class="bi ${icon} ${color} fs-5"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">${item.action}</h6>
+                            <p class="mb-1">${item.description}</p>
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> ${item.date} ${item.time ? `à ${item.time}` : ''}
+                                <span class="ms-2"><i class="bi bi-person"></i> ${item.user}</span>
+                            </small>
+                        </div>
+                    </div>
+                `;
+                
+                historyList.appendChild(historyItem);
+            });
+        }
+        
+        // Open task modal
+        function openTaskModal(date = null) {
+            currentTaskId = null;
+            document.getElementById('taskModalTitle').textContent = 'Nouvelle tâche';
+            document.getElementById('taskForm').reset();
+            
+            if (date) {
+                document.getElementById('taskDate').value = date;
+            } else {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('taskDate').value = today;
+            }
+            
+            const taskModal = new bootstrap.Modal(document.getElementById('taskModal'));
+            taskModal.show();
+        }
+        
+        // Edit task
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (!task) return;
+            
+            currentTaskId = id;
+            document.getElementById('taskModalTitle').textContent = 'Modifier la tâche';
+            
+            document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskType').value = task.type;
+            document.getElementById('taskDate').value = task.date;
+            document.getElementById('taskDuration').value = task.duration;
+            document.getElementById('taskDescription').value = task.description || '';
+            document.getElementById('taskClient').value = task.client || '';
+            document.getElementById('taskPriority').value = task.priority || 'medium';
+            document.getElementById('taskDeadline').value = task.deadline || '';
+            document.getElementById('taskNotification').checked = task.notification || false;
+            
+            const taskModal = new bootstrap.Modal(document.getElementById('taskModal'));
+            taskModal.show();
+        }
+        
+        // Save task
+        document.getElementById('saveTaskBtn').addEventListener('click', function() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const type = document.getElementById('taskType').value;
+            const date = document.getElementById('taskDate').value;
+            const duration = parseInt(document.getElementById('taskDuration').value);
+            const description = document.getElementById('taskDescription').value.trim();
+            const client = document.getElementById('taskClient').value.trim();
+            const priority = document.getElementById('taskPriority').value;
+            const deadline = document.getElementById('taskDeadline').value || null;
+            const notification = document.getElementById('taskNotification').checked;
+            
+            if (!title || !date || !duration) {
+                alert('Veuillez remplir tous les champs obligatoires');
+                return;
+            }
+            
+            if (currentTaskId) {
+                // Update existing task
+                const taskIndex = tasks.findIndex(t => t.id === currentTaskId);
+                if (taskIndex !== -1) {
+                    tasks[taskIndex] = {
+                        ...tasks[taskIndex],
+                        title,
+                        type,
+                        date,
+                        duration,
+                        description,
+                        client,
+                        priority,
+                        deadline,
+                        notification
+                    };
+                    
+                    // Add to history
+                    addToHistory('Tâche modifiée', title, 'task');
+                }
+            } else {
+                // Create new task
+                const newId = tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1;
+                const newTask = {
+                    id: newId,
+                    title,
+                    type,
+                    date,
+                    duration,
+                    description,
+                    client,
+                    priority,
+                    deadline,
+                    notification
+                };
+                
+                tasks.push(newTask);
+                
+                // Add to history
+                addToHistory('Tâche créée', title, 'task');
+                
+                // Add notification if enabled
+                if (notification) {
+                    addNotification('Nouvelle tâche', `"${title}" a été ajoutée à votre planning`, 'info');
+                }
+            }
+            
+            saveData();
+            
+            // Close modal
+            const taskModal = bootstrap.Modal.getInstance(document.getElementById('taskModal'));
+            taskModal.hide();
+            
+            // Refresh UI
+            initializeCalendar();
+            updateStatistics();
+            loadTodayTasks();
+            loadDeadlines();
+        });
+        
+        // Open project modal
+        function openProjectModal() {
+            currentProjectId = null;
+            document.getElementById('projectModalTitle').textContent = 'Nouveau projet';
+            document.getElementById('projectForm').reset();
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('projectStartDate').value = today;
+            
+            // Set end date to 1 month from now
+            const nextMonth = new Date();
+            nextMonth.setMonth(nextMonth.getMonth() + 1);
+            document.getElementById('projectEndDate').value = nextMonth.toISOString().split('T')[0];
+            
+            // Update progress value display
+            document.getElementById('projectProgress').addEventListener('input', function() {
+                document.getElementById('projectProgressValue').textContent = this.value + '%';
+            });
+            
+            const projectModal = new bootstrap.Modal(document.getElementById('projectModal'));
+            projectModal.show();
+        }
+        
+        // Edit project
+        window.editProject = function(id) {
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+            
+            currentProjectId = id;
+            document.getElementById('projectModalTitle').textContent = 'Modifier le projet';
+            
+            document.getElementById('projectName').value = project.name;
+            document.getElementById('projectStatus').value = project.status;
+            document.getElementById('projectStartDate').value = project.startDate;
+            document.getElementById('projectEndDate').value = project.endDate;
+            document.getElementById('projectDescription').value = project.description || '';
+            document.getElementById('projectClient').value = project.client;
+            document.getElementById('projectBudget').value = project.budget || '';
+            document.getElementById('projectProgress').value = project.progress;
+            document.getElementById('projectProgressValue').textContent = project.progress + '%';
+            document.getElementById('projectTeam').value = project.team || '';
+            
+            // Update progress value display
+            document.getElementById('projectProgress').addEventListener('input', function() {
+                document.getElementById('projectProgressValue').textContent = this.value + '%';
+            });
+            
+            const projectModal = new bootstrap.Modal(document.getElementById('projectModal'));
+            projectModal.show();
+        };
+        
+        // Save project
+        document.getElementById('saveProjectBtn').addEventListener('click', function() {
+            const name = document.getElementById('projectName').value.trim();
+            const status = document.getElementById('projectStatus').value;
+            const startDate = document.getElementById('projectStartDate').value;
+            const endDate = document.getElementById('projectEndDate').value;
+            const description = document.getElementById('projectDescription').value.trim();
+            const client = document.getElementById('projectClient').value.trim();
+            const budget = document.getElementById('projectBudget').value ? parseInt(document.getElementById('projectBudget').value) : null;
+            const progress = parseInt(document.getElementById('projectProgress').value);
+            const team = document.getElementById('projectTeam').value.trim();
+            
+            if (!name || !startDate || !endDate || !client) {
+                alert('Veuillez remplir tous les champs obligatoires');
+                return;
+            }
+            
+            if (new Date(startDate) > new Date(endDate)) {
+                alert('La date de début ne peut pas être postérieure à la date de fin');
+                return;
+            }
+            
+            if (currentProjectId) {
+                // Update existing project
+                const projectIndex = projects.findIndex(p => p.id === currentProjectId);
+                if (projectIndex !== -1) {
+                    projects[projectIndex] = {
+                        ...projects[projectIndex],
+                        name,
+                        status,
+                        startDate,
+                        endDate,
+                        description,
+                        client,
+                        budget,
+                        progress,
+                        team
+                    };
+                    
+                    // Add to history
+                    addToHistory('Projet modifié', name, 'project');
+                }
+            } else {
+                // Create new project
+                const newId = projects.length > 0 ? Math.max(...projects.map(p => p.id)) + 1 : 1;
+                const newProject = {
+                    id: newId,
+                    name,
+                    status,
+                    startDate,
+                    endDate,
+                    description,
+                    client,
+                    budget,
+                    progress,
+                    team
+                };
+                
+                projects.push(newProject);
+                
+                // Add to history
+                addToHistory('Projet créé', name, 'project');
+                
+                // Add notification
+                addNotification('Nouveau projet', `Le projet "${name}" a été créé`, 'info');
+            }
+            
+            saveData();
+            
+            // Close modal
+            const projectModal = bootstrap.Modal.getInstance(document.getElementById('projectModal'));
+            projectModal.hide();
+            
+            // Refresh UI
+            loadProjects();
+            updateStatistics();
+            loadDeadlines();
+        });
+        
+        // Open conference modal
+        function openConferenceModal() {
+            currentConferenceId = null;
+            document.getElementById('conferenceModalTitle').textContent = 'Nouvelle conférence';
+            document.getElementById('conferenceForm').reset();
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('conferenceDate').value = today;
+            
+            const conferenceModal = new bootstrap.Modal(document.getElementById('conferenceModal'));
+            conferenceModal.show();
+        }
+        
+        // Edit conference
+        window.editConference = function(id) {
+            const conference = conferences.find(c => c.id === id);
+            if (!conference) return;
+            
+            currentConferenceId = id;
+            document.getElementById('conferenceModalTitle').textContent = 'Modifier la conférence';
+            
+            document.getElementById('conferenceTitle').value = conference.title;
+            document.getElementById('conferenceType').value = conference.type;
+            document.getElementById('conferenceDate').value = conference.date;
+            document.getElementById('conferenceTime').value = conference.time;
+            document.getElementById('conferenceDuration').value = conference.duration;
+            document.getElementById('conferencePlatform').value = conference.platform;
+            document.getElementById('conferenceDescription').value = conference.description || '';
+            document.getElementById('conferenceParticipants').value = conference.participants || '';
+            document.getElementById('conferenceLink').value = conference.link || '';
+            
+            const conferenceModal = new bootstrap.Modal(document.getElementById('conferenceModal'));
+            conferenceModal.show();
+        };
+        
+        // Save conference
+        document.getElementById('saveConferenceBtn').addEventListener('click', function() {
+            const title = document.getElementById('conferenceTitle').value.trim();
+            const type = document.getElementById('conferenceType').value;
+            const date = document.getElementById('conferenceDate').value;
+            const time = document.getElementById('conferenceTime').value;
+            const duration = parseInt(document.getElementById('conferenceDuration').value);
+            const platform = document.getElementById('conferencePlatform').value;
+            const description = document.getElementById('conferenceDescription').value.trim();
+            const participants = document.getElementById('conferenceParticipants').value.trim();
+            const link = document.getElementById('conferenceLink').value.trim();
+            
+            if (!title || !date || !time || !duration) {
+                alert('Veuillez remplir tous les champs obligatoires');
+                return;
+            }
+            
+            if (currentConferenceId) {
+                // Update existing conference
+                const conferenceIndex = conferences.findIndex(c => c.id === currentConferenceId);
+                if (conferenceIndex !== -1) {
+                    conferences[conferenceIndex] = {
+                        ...conferences[conferenceIndex],
+                        title,
+                        type,
+                        date,
+                        time,
+                        duration,
+                        platform,
+                        description,
+                        participants,
+                        link
+                    };
+                    
+                    // Add to history
+                    addToHistory('Conférence modifiée', title, 'conference');
+                }
+            } else {
+                // Create new conference
+                const newId = conferences.length > 0 ? Math.max(...conferences.map(c => c.id)) + 1 : 1;
+                const newConference = {
+                    id: newId,
+                    title,
+                    type,
+                    date,
+                    time,
+                    duration,
+                    platform,
+                    description,
+                    participants,
+                    link
+                };
+                
+                conferences.push(newConference);
+                
+                // Add to history
+                addToHistory('Conférence planifiée', title, 'conference');
+                
+                // Add notification
+                const conferenceDate = new Date(date + 'T' + time);
+                const now = new Date();
+                const diffHours = Math.ceil((conferenceDate - now) / (1000 * 60 * 60));
+                
+                if (diffHours > 0 && diffHours <= 24) {
+                    addNotification('Conférence à venir', `"${title}" dans ${diffHours} heure(s)`, 'warning');
+                } else {
+                    addNotification('Nouvelle conférence', `"${title}" a été planifiée`, 'info');
+                }
+            }
+            
+            saveData();
+            
+            // Close modal
+            const conferenceModal = bootstrap.Modal.getInstance(document.getElementById('conferenceModal'));
+            conferenceModal.hide();
+            
+            // Refresh UI
+            initializeCalendar();
+            loadConferences();
+        });
+        
+        // Add to history
+        function addToHistory(action, description, type) {
+            const now = new Date();
+            const newHistoryItem = {
+                id: history.length > 0 ? Math.max(...history.map(h => h.id)) + 1 : 1,
+                action: action,
+                description: description,
+                type: type,
+                date: now.toISOString().split('T')[0],
+                time: now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+                user: 'Admin'
+            };
+            
+            history.unshift(newHistoryItem);
+            saveData();
+            loadHistory();
+        }
+        
+        // Chatbot functionality
+        document.getElementById('chatbotToggleBtn').addEventListener('click', function() {
+            const chatbotContainer = document.getElementById('chatbotContainer');
+            chatbotContainer.style.display = chatbotContainer.style.display === 'flex' ? 'none' : 'flex';
+        });
+        
+        document.getElementById('closeChatbot').addEventListener('click', function() {
+            document.getElementById('chatbotContainer').style.display = 'none';
+        });
+        
+        document.getElementById('sendChatbotMessage').addEventListener('click', sendChatbotMessage);
+        document.getElementById('chatbotInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendChatbotMessage();
+            }
+        });
+        
+        function sendChatbotMessage() {
+            const input = document.getElementById('chatbotInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addChatbotMessage(message, 'user');
+            input.value = '';
+            
+            // Generate bot response
+            setTimeout(() => {
+                const botResponse = generateBotResponse(message);
+                addChatbotMessage(botResponse, 'bot');
+            }, 500);
+        }
+        
+        function addChatbotMessage(message, sender) {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = message;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function generateBotResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('bonjour') || lowerMessage.includes('salut') || lowerMessage.includes('hello')) {
+                return 'Bonjour ! Je suis Sarah, votre assistante AI. Comment puis-je vous aider avec votre planning aujourd\'hui ?';
+            } else if (lowerMessage.includes('tâche') || lowerMessage.includes('tache')) {
+                return 'Je peux vous aider à gérer vos tâches. Vous pouvez en ajouter une nouvelle en cliquant sur "Ajouter une tâche" ou consulter celles d\'aujourd\'hui dans l\'onglet Calendrier.';
+            } else if (lowerMessage.includes('projet')) {
+                return 'Pour gérer vos projets, allez dans l\'onglet "Projets". Vous pourrez y voir l\'état d\'avancement de chaque projet et en ajouter de nouveaux.';
+            } else if (lowerMessage.includes('conférence') || lowerMessage.includes('reunion')) {
+                return 'Les conférences et réunions sont gérées dans l\'onglet "Conférences". Vous pouvez planifier de nouvelles réunions et consulter celles à venir.';
+            } else if (lowerMessage.includes('délai') || lowerMessage.includes('deadline')) {
+                return 'Les délais à venir sont affichés dans la barre latérale gauche. Vous pouvez également définir des délais pour vos tâches et projets.';
+            } else if (lowerMessage.includes('notification')) {
+                return 'Les notifications s\'affichent dans la cloche en haut à droite. Vous recevrez des alertes pour les délais approchants et les nouvelles tâches.';
+            } else if (lowerMessage.includes('merci')) {
+                return 'Je vous en prie ! N\'hésitez pas si vous avez d\'autres questions.';
+            } else {
+                return 'Je ne suis pas sûr de comprendre. Je peux vous aider avec les tâches, projets, conférences, délais et notifications. Pouvez-vous reformuler votre question ?';
+            }
+        }
+        
+        // Notification dropdown
+        document.getElementById('notificationDropdown').addEventListener('click', function(e) {
+            e.stopPropagation();
+            const notificationPanel = document.getElementById('notificationPanel');
+            notificationPanel.style.display = notificationPanel.style.display === 'block' ? 'none' : 'block';
+        });
+        
+        // Close notification panel when clicking outside
+        document.addEventListener('click', function(e) {
+            const notificationPanel = document.getElementById('notificationPanel');
+            const notificationDropdown = document.getElementById('notificationDropdown');
+            
+            if (!notificationPanel.contains(e.target) && !notificationDropdown.contains(e.target)) {
+                notificationPanel.style.display = 'none';
+            }
+        });
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Tab buttons
+            document.getElementById('projectsTabBtn').addEventListener('click', function() {
+                document.getElementById('projects-tab').click();
+            });
+            
+            document.getElementById('conferencesTabBtn').addEventListener('click', function() {
+                document.getElementById('conferences-tab').click();
+            });
+            
+            document.getElementById('historyTabBtn').addEventListener('click', function() {
+                document.getElementById('history-tab').click();
+            });
+            
+            // Quick action buttons
+            document.getElementById('addTaskBtn').addEventListener('click', function() {
+                openTaskModal();
+            });
+            
+            document.getElementById('addProjectBtn').addEventListener('click', function() {
+                openProjectModal();
+            });
+            
+            document.getElementById('addConferenceBtn').addEventListener('click', function() {
+                openConferenceModal();
+            });
+            
+            document.getElementById('setDeadlineBtn').addEventListener('click', function() {
+                openTaskModal();
+                setTimeout(() => {
+                    document.getElementById('taskDeadline').focus();
+                }, 500);
+            });
+            
+            // Modal buttons
+            document.getElementById('addProjectModalBtn').addEventListener('click', openProjectModal);
+            document.getElementById('addConferenceModalBtn').addEventListener('click', openConferenceModal);
+            
+            // Progress slider update
+            document.getElementById('projectProgress').addEventListener('input', function() {
+                document.getElementById('projectProgressValue').textContent = this.value + '%';
+            });
+        }
+        
+        // Simulate periodic notifications (for demo purposes)
+        setInterval(function() {
+            // Randomly add a notification (1% chance each minute)
+            if (Math.random() < 0.01) {
+                const notificationsList = [
+                    { title: 'Rappel', message: 'N\'oubliez pas de mettre à jour l\'avancement de vos projets', type: 'info' },
+                    { title: 'Suggestions', message: 'Vous avez 3 tâches en retard. Pensez à les replanifier.', type: 'warning' },
+                    { title: 'Info système', message: 'La sauvegarde automatique a été effectuée avec succès', type: 'info' }
+                ];
+                
+                const randomNotification = notificationsList[Math.floor(Math.random() * notificationsList.length)];
+                addNotification(randomNotification.title, randomNotification.message, randomNotification.type);
+            }
+        }, 60000); // Check every minute
+    </script>
+</body>
+</html>
